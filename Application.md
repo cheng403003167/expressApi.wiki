@@ -379,4 +379,17 @@ Property|Type|Value|Default
 -|-|-|-
 case sensitive routing（路由大小写敏感）|Boolean|支持区分大小写|禁用，"/Foo"和"/foo"是相同的
 env|String|环境模式|process.env.NODE_ENV (NODE_ENV environment variable) or “development”.
-etag|Varied|设置ETag响应头，对于它可能的值，看etag [option table](http://www.expressjs.com.cn/4x/api.html#etag.options.table)<br/> [More about the HTTP ETag header.](https://en.wikipedia.org/wiki/HTTP_ETag)|
+etag|Varied|设置ETag响应头，对于它可能的值，看etag [option table](http://www.expressjs.com.cn/4x/api.html#etag.options.table)<br/> [More about the HTTP ETag header.](https://en.wikipedia.org/wiki/HTTP_ETag)|  
+jsonp callback name|String|指定默认的JSONP回调名称。|?callback=
+json replacer|String|JSON替代回调。|null
+json spaces|Number|设置后，发送格式化后的JSON字符串和指定数量的空间|禁用
+query parser|String|查询解析器使用"simple"或"extended"。simple查询解析器是基于Node原生的查询解析器，querystring。extended查询解析器是基于[qs](https://www.npmjs.org/package/qs)。|"extended"
+strict routing|Boolean|启用严格路由|禁用，"/foo"和"/foo/"是一样的。
+subdomain offset|Number|主机上的点分隔的部分，以删除访问子域。|2
+trust proxy（信任代理）|Varied|表示后面的程序是一个前置代理,使用X-Forwarded - *头确定连接和客户机的IP地址。注意:X-Forwarded - *头很容易欺骗和检测到的IP地址是不可靠的。<br/>默认情况下，信任代理是禁用的。当启用时，Express尝试通过前端代理或一系列代理来确定客户端的IP地址。req.ips属性包括了客户端连接的IP地址的数组。启用它，信任代理的值查表[trust proxy options table](http://www.expressjs.com.cn/4x/api.html#trust.proxy.options.table)<br/>trust proxy的设置要proxy-addr包。更多信息看文档。|禁用
+views|String or Array|应用程序视图的目录或目录数组。如果一个数组，视图会按照数组中出现的顺序查找。|process.cwd() + '/views'
+view cache|Boolean|支持视图模板编译缓存。|生产环境下为true
+view engine|String|当省略时使用的默认引擎扩展名。| 
+x-powered-by|Boolean|启用"X-Powered-By: Express"HTTP 头。|true
+
+##### trust proxy参数
