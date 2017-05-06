@@ -393,3 +393,8 @@ view engine|String|当省略时使用的默认引擎扩展名。|
 x-powered-by|Boolean|启用"X-Powered-By: Express"HTTP 头。|true
 
 ##### trust proxy参数
+
+Type|Value
+-|-
+Boolean|如果为true,客户端的IP地址是从X-Forwarded-* header的最左边进入。<br/>如果为false,程序是理解为直接面对互联网和来自req.connection.remoteAddress客户机的IP地址。这是默认设置。
+IP addresses|一个IP地址，子网，或一个IP地址的数组，和信任的子网。下面是预配置的子网名称列表。<br/>loopback - 127.0.0.1/8, ::1/128<br/>linklocal - 169.254.0.0/16, fe80::/10<br/>uniquelocal - 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, fc00::/7<br/>可通过以下方式设置IP地址<br/>`app.set('trust proxy', 'loopback') // specify a single subnet`<br/>`app.set('trust proxy', 'loopback, 123.123.123.123') // specify a subnet and an address`<br/>`app.set('trust proxy', 'loopback, linklocal, uniquelocal') // specify multiple subnets as CSV`<br/>`app.set('trust proxy', ['loopback', 'linklocal', 'uniquelocal']) // specify multiple subnets as an array`<br/>
