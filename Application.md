@@ -210,4 +210,173 @@ http方法|http方法|http方法
 checkout|mkcol|purge
 connect|move|put
 copy|m-search|report
-copy|m-search|report
+delete|notify|search
+get|options|subscribe
+head|patch|trace
+lock|post|unlock
+merge|propfind|unsubscribe
+mkactivity|proppatch| 
+
+_要路由那些转换为无效JavaScript变量名的方法，请使用括号表示法。例如：app['m-search']('/', function .... _
+
+你可以提供多个回调函数，这个行为就像中间件,除了这些回调函数可以调用next('route')绕过其余路线回调(s)。您可以使用该机制在路由上设置前置条件，然后在没有理由继续当前路由的情况下将控制权传递给后续路由。
+
+_API文档只写出了最常用的方法app.get(),app.post(),app.put()和app.delete()。然而，另一些方法的使用方式和它们完全一样_
+
+app.all()不是来自任何HTTP方法，它是一个特殊。它在所有请求方法的路径上装载中间件。
+
+在下面的例子中,当请求"secret"时处理程序被执行，无论它是使用GET,POST,PUT,DELETE或任何HTTP请求方式。
+
+    app.all('/secret', function (req, res, next) {
+      console.log('Accessing the secret section ...')
+      next() // pass control to the next handler
+    })
+
+### app.param([name], callback)
+为路由参数添加回调触发器，其中name是参数的名称或它们的数组，而callback是回调函数。回调函数的参数是请求对象、响应对象、下一个中间件，以及参数的值。
+如果name是一个数组，那么这个回调触发器将在声明的每个参数中注册，以声明它们的顺序。此外，对于每个声明的参数，除了最后一个参数之外，回调中的next调用将调用下一个声明参数的回调。对于最后一个参数，对next的调用将调用当前正在处理的路由的下一个中间件，就像name只是一个字符串一样。
+例如，当:user出现在路由路径时，您可能会映射用户加载逻辑，以自动提供req.user到路由，或者在参数输入上执行验证。
+
+    app.param('user', function(req, res, next, id) {
+    
+      // try to get the user details from the User model and attach it to the request object
+      User.find(id, function(err, user) {
+        if (err) {
+          next(err);
+        } else if (user) {
+          req.user = user;
+          next();
+        } else {
+          next(new Error('failed to load user'));
+        }
+      });
+    });
+Param回调函数在定义它们的路由器上是本地的。它们不是由安装的应用程序或路由器继承的。因此，在应用程序中定义的param回调只能通过在应用程序路径上定义的路由参数来触发。
+所有的param回调将在其它任何路由的处理程序之前调用，但它们在一个请求响应周期里只调用一次，即使parameter的多个路由里被匹配，看如下例子。
+
+    app.param('id', function (req, res, next, id) {
+      console.log('CALLED ONLY ONCE');
+      next();
+    })
+    
+    app.get('/user/:id', function (req, res, next) {
+      console.log('although this matches');
+      next();
+    });
+    
+    app.get('/user/:id', function (req, res) {
+      console.log('and this matches too');
+      res.end();
+    });
+
+On GET /user/42, the following is printed:
+
+    CALLED ONLY ONCE
+    although this matches
+    and this matches too
+
+    app.param(['id', 'page'], function (req, res, next, value) {
+      console.log('CALLED ONLY ONCE with', value);
+      next();
+    })
+    
+    app.get('/user/:id/:page', function (req, res, next) {
+      console.log('although this matches');
+      next();
+    });
+    
+    app.get('/user/:id/:page', function (req, res) {
+      console.log('and this matches too');
+      res.end();
+    });
+
+On GET /user/42/3, the following is printed:
+
+    CALLED ONLY ONCE with 42
+    CALLED ONLY ONCE with 3
+    although this matches
+    and this matches too
+
+_有一部分描述app.param(callback)的内容，但在4.11.0弃用。可以在[此处看](http://www.expressjs.com.cn/4x/api.html#app.param)_
+
+### app.path()
+返回应用程序的规范路径,一个字符串。
+
+    var app = express()
+      , blog = express()
+      , blogAdmin = express();
+    
+    app.use('/blog', blog);
+    blog.use('/admin', blogAdmin);
+    
+    console.log(app.path()); // ''
+    console.log(blog.path()); // '/blog'
+    console.log(blogAdmin.path()); // '/blog/admin'
+在复杂的安装应用程序中，这种方法的行为会变得非常复杂。在应用中获取规范化路径更好的方式是使用req.baseUrl。
+
+### app.post(path, callback [, callback ...])
+使用指定的回调函数将HTTP POST请求路由到指定的路径。更多信息看[routing guide](http://www.expressjs.com.cn/guide/routing.html)。
+
+你可以提供多个回调函数，这个行为就像中间件,除了这些回调函数可以调用next('route')绕过其余路线回调(s)。您可以使用该机制在路由上设置前置条件，然后在没有理由继续当前路由的情况下将控制权传递给后续路由。
+
+    app.post('/', function (req, res) {
+      res.send('POST request to homepage');
+    });
+
+### app.put(path, callback [, callback ...])
+使用指定的回调函数将HTTP POST请求路由到指定的路径。更多信息看[routing guide](http://www.expressjs.com.cn/guide/routing.html)。
+
+你可以提供多个回调函数，这个行为就像中间件,除了这些回调函数可以调用next('route')绕过其余路线回调(s)。您可以使用该机制在路由上设置前置条件，然后在没有理由继续当前路由的情况下将控制权传递给后续路由。
+
+    app.put('/', function (req, res) {
+      res.send('PUT request to homepage');
+    });
+
+### app.render(view, [locals], callback)
+通过回调函数返回一个渲染的HTML视图。它接受一个可选参数，该参数是一个包含该视图的局部变量的对象。这就像res.render(),除了它不能向客户发送呈现视图。
+_app.render()作为一个生成渲染的视图字符串的函数。在res.render()内部使用app.render()去渲染视图_
+
+_启用视图缓存将使局部变量缓存被启用。设置为true，如果你想要缓存视图在开发期间；视图缓存在生产环境下是默认启用的。_
+
+    app.render('email', function(err, html){
+      // ...
+    });
+    
+    app.render('email', { name: 'Tobi' }, function(err, html){
+      // ...
+    });
+
+### app.route(path)
+返回单个路由的实例，然后，您可以使用可选的中间件来处理HTTP verbs。使用app.route()来避免重复路线名称(因此拼写错误)。
+
+    var app = express();
+    
+    app.route('/events')
+    .all(function(req, res, next) {
+      // runs for all HTTP verbs first
+      // think of it as route specific middleware!
+    })
+    .get(function(req, res, next) {
+      res.json(...);
+    })
+    .post(function(req, res, next) {
+      // maybe add a new event...
+    })
+
+### app.set(name, value)
+给name分配value，name是[app settings table](http://www.expressjs.com.cn/4x/api.html#app.settings.table)的属性之一。
+调用app.set('foo',true)和调用spp.enable('foo')是相同的。同样的，调用app.set('foo',false)和调用app.disable('foo')是一样的。
+
+检索设置的值与app.get()。
+
+    app.set('title', 'My Site');
+    app.get('title'); // "My Site"
+
+#### Application Settings
+如果name是application settings的其中之一，它影响了应用的行为。下表列出了application settings。
+
+Property|Type|Value|Default
+-|-|-|-
+case sensitive routing（路由大小写敏感）|Boolean|支持区分大小写|禁用，"/Foo"和"/foo"是相同的
+env|String|环境模式|process.env.NODE_ENV (NODE_ENV environment variable) or “development”.
+etag|Varied|设置ETag响应头，对于它可能的值，看etag [option table](http://www.expressjs.com.cn/4x/api.html#etag.options.table)<br/> [More about the HTTP ETag header.](https://en.wikipedia.org/wiki/HTTP_ETag)|
