@@ -397,4 +397,12 @@ x-powered-by|Boolean|启用"X-Powered-By: Express"HTTP 头。|true
 Type|Value
 -|-
 Boolean|如果为true,客户端的IP地址是从X-Forwarded-* header的最左边进入。<br/>如果为false,程序是理解为直接面对互联网和来自req.connection.remoteAddress客户机的IP地址。这是默认设置。
-IP addresses|一个IP地址，子网，或一个IP地址的数组，和信任的子网。下面是预配置的子网名称列表。<br/>loopback - 127.0.0.1/8, ::1/128<br/>linklocal - 169.254.0.0/16, fe80::/10<br/>uniquelocal - 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, fc00::/7<br/>可通过以下方式设置IP地址<br/>`app.set('trust proxy', 'loopback') // specify a single subnet`<br/>`app.set('trust proxy', 'loopback, 123.123.123.123') // specify a subnet and an address`<br/>`app.set('trust proxy', 'loopback, linklocal, uniquelocal') // specify multiple subnets as CSV`<br/>`app.set('trust proxy', ['loopback', 'linklocal', 'uniquelocal']) // specify multiple subnets as an array`<br/>
+IP addresses|一个IP地址，子网，或一个IP地址的数组，和信任的子网。下面是预配置的子网名称列表。<br/>loopback - 127.0.0.1/8, ::1/128<br/>linklocal - 169.254.0.0/16, fe80::/10<br/>uniquelocal - 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, fc00::/7<br/>可通过以下方式设置IP地址<br/>`app.set('trust proxy', 'loopback') // specify a single subnet`<br/>`app.set('trust proxy', 'loopback, 123.123.123.123') // specify a subnet and an address`<br/>`app.set('trust proxy', 'loopback, linklocal, uniquelocal') // specify multiple subnets as CSV`<br/>`app.set('trust proxy', ['loopback', 'linklocal', 'uniquelocal']) // specify multiple subnets as an array`<br/>当指定的时候，IP地址或子网被排除在地址确定过程中，而与应用服务器最接近的不受信任的IP地址则被确定为客户端的IP地址。
+Number|信任从前台代理服务器作为客户机的第n个跳转。
+Function|自定义信任实现。只有当你知道你在做什么时才使用它。<br/>app.set("trust proxy", function (ip) {if (ip === "127.0.0.1" \|\| ip === "123.123.123.123") return true; // trusted IPselse return false;})
+
+##### etag参数
+Type|Value
+-|-
+Boolean|true启用弱的ETag。这是默认设置。<br/>false禁用ETag。
+String|如果"strong"，启用强ETag。<br/>如果"weak"，启用弱ETag。
