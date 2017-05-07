@@ -406,3 +406,47 @@ Type|Value
 -|-
 Boolean|true启用弱的ETag。这是默认设置。<br/>false禁用ETag。
 String|如果"strong"，启用强ETag。<br/>如果"weak"，启用弱ETag。
+Function|定制ETag函数，仅当你知道自己在做什么时用<br/>`app.set('etag', function (body, encoding) {`<br/>`return generateHash(body, encoding); // consider the function is defined})`
+
+### app.use([path,] function [, function...])
+在路径上定义中间函数，如果路径未指定，默认是"/"。
+
+_一个路由将以后面跟"/"的方式匹配任意路径，例如：app.use('/apple', ...)将匹配 “/apple”, “/apple/images”, “/apple/images/news”等等_
+
+> 在中间件里的req.originalUrl是结合了req.baseUrl和req.path的。看下例：
+>> `app.use('/admin', function(req, res, next) {`<br/>
+>> `    // GET 'http://www.example.com/admin/new'`<br/>
+>> `    console.log(req.originalUrl); // '/admin/new'`<br/>
+>> `    console.log(req.baseUrl); // '/admin'`<br/>
+>> `    console.log(req.path); // '/new'`<br/>
+>> `    next();`<br/>
+>> `});`
+
+当请求路径匹配path时中间件就会执行。由于路径默认为“/”，没有路径的中间件将被执行到应用程序的每个请求。
+
+    // this middleware will be executed for every request to the app
+    app.use(function (req, res, next) {
+      console.log('Time: %d', Date.now());
+      next();
+    })
+
+中间件函数是按顺序执行的，因此中间件的包含顺序非常重要。
+
+    // 未定义next()，这个先执行，完成后请求退出
+    app.use(function(req, res, next) {
+      res.send('Hello World');
+    })
+    
+    // 这个将不会执行
+    app.get('/', function (req, res) {
+      res.send('Welcome');
+    })
+
+路径可以是表示路径的字符串、路径模式、匹配路径的正则表达式或其组合的数组。
+
+_下面的中间件是简单的例子。_
+
+Type|Example
+-|-
+Path|`// will match paths starting with /abcd`<br/>`app.use('/abcd', function (req, res, next) {`<br/>`next();`<br/>`})`<br/>
+Path Pattern|`// will match paths starting with /abcd and /abd`<br/>`app.use('/abc?d', function (req, res, next) {`<br/>`next();`<br/>`})`<br/><br/>`// will match paths starting with /abcd, /abbcd, /abbbbbcd and so on`<br/>`app.use('/ab+cd', function (req, res, next) {`<br/>` next();`<br/>`})`<br/><br/>`// will match paths starting with /abcd, /abxcd, /abFOOcd, /abbArcd and so on`<br/>`app.use('/ab\*cd', function (req, res, next) {`<br/>`next();`<br/>`})`<br/><br/>`// will match paths starting with /ad and /abcd`<br/>`app.use('/a(bc)?d', function (req, res, next) {`<br/>`next();`<br/>`})`
