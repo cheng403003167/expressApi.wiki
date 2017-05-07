@@ -450,3 +450,11 @@ Type|Example
 -|-
 Path|`// will match paths starting with /abcd`<br/>`app.use('/abcd', function (req, res, next) {`<br/>`next();`<br/>`})`<br/>
 Path Pattern|`// will match paths starting with /abcd and /abd`<br/>`app.use('/abc?d', function (req, res, next) {`<br/>`next();`<br/>`})`<br/><br/>`// will match paths starting with /abcd, /abbcd, /abbbbbcd and so on`<br/>`app.use('/ab+cd', function (req, res, next) {`<br/>` next();`<br/>`})`<br/><br/>`// will match paths starting with /abcd, /abxcd, /abFOOcd, /abbArcd and so on`<br/>`app.use('/ab\*cd', function (req, res, next) {`<br/>`next();`<br/>`})`<br/><br/>`// will match paths starting with /ad and /abcd`<br/>`app.use('/a(bc)?d', function (req, res, next) {`<br/>`next();`<br/>`})`
+Regular Expression|`// will match paths starting with /abc and /xyz`<br/>`app.use(/\/abc|\/xyz/, function (req, res, next) {`<br/>`next();`<br/>`})`
+Array|`// will match paths starting with /abcd, /xyza, /lmn, and /pqr`<br/>`app.use(['/abcd', '/xyza', /\\/lmn\|\\/pqr/], function (req, res, next) {`<br/>` next();`<br/>`})`
+
+函数可以是一个中间件函数、一系列中间件函数、一个中间件函数的数组，或者是所有这些函数的组合。由于路由器和应用程序实现中间件接口，您可以像任何其他中间件功能一样使用它们。
+
+Usage|Example
+-|-
+Single Middleware|您可以在本地定义和安装中间件功能。<br/>`app.use(function (req, res, next) {`<br/>`next();`<br/>`})`<br/>路由器是有效的中间件。
