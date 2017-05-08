@@ -181,3 +181,15 @@ When using cookie-parser middleware, this method also supports signed cookies. �
     res.json(null)
     res.json({ user: 'tobi' })
     res.status(500).json({ error: 'message' })
+
+### res.jsonp([body])
+使用JSONP支持发送JSON响应。这个方法和res.json()一样，除了它选择加入JSONP回调支持。
+
+    res.jsonp(null)
+    // => null
+        
+    res.jsonp({ user: 'tobi' })
+    // => { "user": "tobi" }
+    
+    res.status(500).jsonp({ error: 'message' })
+    // => { "error": "message" }
