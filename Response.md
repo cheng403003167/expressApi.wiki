@@ -1,0 +1,1 @@
+res对象代表了HTTP响应，当Express应用发送了一个HTTP请求时。
