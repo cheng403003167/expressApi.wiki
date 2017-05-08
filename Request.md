@@ -192,3 +192,93 @@ _当调用一个中间件时，匹配的点不包括req.path。在[app.use()](ht
 
     req.stale
     // => true
+
+### req.subdomains
+一个请求中子域的数组
+
+    // Host: "tobi.ferrets.example.com"
+    req.subdomains
+    // => ["ferrets", "tobi"]
+
+### req.xhr
+如果“X-Requested-With”的头部是“XMLHttpRequest”，返回一个布尔值true，表示请求是由客户端库发出的如jQuery。
+
+    req.xhr
+    // => true
+
+## 方法
+### req.accepts(types)
+基于请求的Accept HTTP头部，查询指定的样式是否是可接受的。这个方法返回最匹配的，如果在指定的内容样式中没有一个是可接受的，返回undefined（在这种情况下，应用应该返回406“Not Acceptable”）。
+
+样式的值可能是单个MIME类型的字符串（例如“application/json”），一个扩展名例如“json”，一个逗号分隔的列表，或一个数组。对于一个列表或数组，这个方法返回最匹配的一个。
+
+    // Accept: text/html
+    req.accepts('html');
+    // => "html"
+    
+    // Accept: text/*, application/json
+    req.accepts('html');
+    // => "html"
+    req.accepts('text/html');
+    // => "text/html"
+    req.accepts(['json', 'text']);
+    // => "json"
+    req.accepts('application/json');
+    // => "application/json"
+    
+    // Accept: text/*, application/json
+    req.accepts('image/png');
+    req.accepts('png');
+    // => undefined
+    
+    // Accept: text/*;q=.5, application/json
+    req.accepts(['html', 'json']);
+    // => "json"
+更多信息，或如果你有问题或想法，看[accepts](https://github.com/jshttp/accepts)。
+
+### req.acceptsCharsets(charset [, ...])
+基于请求的Accept-Charset HTTP 头部，返回指定字符集设置中的第一个被接受的字符集。如果没有一个字符集被接受，返回false。
+更多信息，或如果你有问题或想法，看[accepts](https://github.com/jshttp/accepts)。
+
+### req.acceptsEncodings(encoding [, ...])
+基于请求的Accept-Encoding HTTP 头部，返回指定字符集设置中的第一个被接受的编码。如果没有一个编码被接受，返回false。
+更多信息，或如果你有问题或想法，看[accepts](https://github.com/jshttp/accepts)。
+
+### req.acceptsLanguages(lang [, ...])
+基于请求的Accept-Language HTTP 头部，返回指定字符集设置中的第一个被接受的语言。如果没有一个语言被接受，返回false。
+更多信息，或如果你有问题或想法，看[accepts](https://github.com/jshttp/accepts)。
+
+### req.get(field)
+返回指定的HTTP 请求头（不区分大小写）。引用和Referer字段是可互换的。
+
+    req.get('Content-Type');
+    // => "text/plain"
+    
+    req.get('content-type');
+    // => "text/plain"
+    
+    req.get('Something');
+    // => undefined
+别名是req.header(field)。
+
+### req.is(type)
+如果传入请求的“Content-Type” HTTP 头匹配了MIME，返回true。否则返回false。
+
+    // With Content-Type: text/html; charset=utf-8
+    req.is('html');
+    req.is('text/html');
+    req.is('text/*');
+    // => true
+    
+    // When Content-Type is application/json
+    req.is('json');
+    req.is('application/json');
+    req.is('application/*');
+    // => true
+
+    req.is('html');
+    // => false
+更多信息，或如果你有问题或想法，看[type-is](https://github.com/jshttp/type-is)。
+
+### req.param(name [, defaultValue])
+_弃用，使用req.params,req.body或req.query_
