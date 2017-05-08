@@ -1,1 +1,2 @@
-res对象代表了HTTP响应，当Express应用发送了一个HTTP请求时。
+res对象代表了HTTP响应，当Express应用发送了一个HTTP请求时。<br/>
+在本文档和惯例中，这个对象总是指res（HTTP响应对象是req）但是它的实际名称是由您工作的回调函数的参数决定的。 例如：
