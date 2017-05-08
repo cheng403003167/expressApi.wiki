@@ -457,4 +457,29 @@ Array|`// will match paths starting with /abcd, /xyza, /lmn, and /pqr`<br/>`app.
 
 Usage|Example
 -|-
-Single Middleware|您可以在本地定义和安装中间件功能。<br/>`app.use(function (req, res, next) {`<br/>`next();`<br/>`})`<br/>路由器是有效的中间件。
+Single Middleware|您可以在本地定义和安装中间件功能。<br/>`app.use(function (req, res, next) {`<br/>`next();`<br/>`})`<br/>路由器是有效的中间件。<br/>`var router = express.Router();`<br/>`router.get('/', function (req, res, next) {`<br/>`next();`<br/>`})`<br/>`app.use(router);`<br/>一个Express应用是有效的中间件。<br/>`var subApp = express();`<br/>`subApp.get('/', function (req, res, next) {`<br/>`next();`<br/>`})`<br/>`app.use(subApp);`
+Series of Middleware|您可以在相同的路径中指定多个中间件函数。<br/>`var r1 = express.Router();`<br/>`r1.get('/', function (req, res, next) {`<br/>`next();`<br/>`})`<br/><br/>`var r2 = express.Router();`<br/>`r2.get('/', function (req, res, next) {`<br/>`next();`<br/>`})`<br/><br/>`app.use(r1, r2);`
+Array|使用一个数组对中间件在逻辑上分组。如果你将一个中间件数组作为第一个或唯一的一个中间参数，你必须指定匹配的路径。<br/>`var r1 = express.Router();`<br/>`r1.get('/', function (req, res, next) {`<br/>`next();`<br/>`})`<br/><br/>`var r2 = express.Router();`<br/>`r2.get('/', function (req, res, next) {`<br/>`next();`<br/>`})`<br/><br/>`app.use('/', [r1, r2]);`
+Combination|您可以将所有以上的安装中间件的方法组合在一起。<br/>`function mw1(req, res, next) { next(); }`<br/>`function mw2(req, res, next) { next(); }`<br/><br/>`var r1 = express.Router();`<br/>`r1.get('/', function (req, res, next) { next(); });`<br/><br/>`var r2 = express.Router();`<br/>`r2.get('/', function (req, res, next) { next(); });`<br/><br/>`var subApp = express();`<br/>`subApp.get('/', function (req, res, next) { next(); });`<br/><br/>`app.use(mw1, [mw2, r1, r2], subApp);`
+
+下面的例子是在Express应用中使用express.static中间件。
+在应用中提供静态内容的目录是“public目录”：
+
+    // GET /style.css etc
+    app.use(express.static(__dirname + '/public'));
+
+仅仅当请求路径的前缀是“/static”时，中间件提供静态内容：
+
+    // GET /static/style.css etc.
+    app.use('/static', express.static(__dirname + '/public'));
+
+禁用静态内容请求日志通过在静态中间件之后加载日志中间件：
+
+    app.use(express.static(__dirname + '/public'));
+    app.use(logger());
+
+从多个目录里提供静态文件，但是使“./public”的优先级最高：
+
+    app.use(express.static(__dirname + '/public'));
+    app.use(express.static(__dirname + '/files'));
+    app.use(express.static(__dirname + '/uploads'));
