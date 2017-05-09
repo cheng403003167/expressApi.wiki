@@ -193,3 +193,228 @@ When using cookie-parser middleware, this method also supports signed cookies. �
     
     res.status(500).jsonp({ error: 'message' })
     // => { "error": "message" }
+
+JSONP的回调函数默认名是callback,可以通过[jsonp callback name](http://www.expressjs.com.cn/4x/api.html#app.settings.table)设置这个名。
+
+下面是相同JSONP的例子：
+
+    // ?callback=foo
+    res.jsonp({ user: 'tobi' })
+    // => foo({ "user": "tobi" })
+    
+    app.set('jsonp callback name', 'cb');
+    
+    // ?cb=foo
+    res.status(500).jsonp({ error: 'message' })
+    // => foo({ "error": "message" })
+
+### res.links(links)
+连接作为参数属性的链接，以填充响应的链接HTTP头字段。
+
+    res.links({
+      next: 'http://api.example.com/users?page=2',
+      last: 'http://api.example.com/users?page=5'
+    });
+
+yields:
+
+    Link: <http://api.example.com/users?page=2>; rel="next", 
+      <http://api.example.com/users?page=5>; rel="last"
+
+### res.location(path)
+用指定的path参数，设置HTTP头部的Location。
+
+    res.location('/foo/bar');
+    res.location('http://example.com');
+    res.location('back');
+
+当path的值为“back”时有特殊的意思，这时它代表URL被指定为请求头部的Referer。如果头部的Referer未指定，则参数代表“/”。
+
+_Express将指定的URL字符串直接传递给位置标头中的浏览器，而不进行任何验证或操作，除非back。_
+_浏览器负责从当前URL或引用URL中派生出预期的URL，以及在Location头文件中指定的URL，并相应地重定向用户。_
+
+### res.redirect([status,] path)
+URL根据指定的path和status重定向，如果你不指定status，状态码默认为“302”Found。
+
+    res.redirect('/foo/bar');
+    res.redirect('http://example.com');
+    res.redirect(301, 'http://example.com');
+    res.redirect('../login');
+
+重定向可以是一个完全限定的URL，用于重定向到另一个站点:
+
+    res.redirect('http://google.com');
+
+重定向可以相对于主机名的根。例如,如果应用程序在http://example.com/admin/post/new上,以下将重定向到URL http://example.com/admin:
+
+    res.redirect('/admin');
+
+重定向能相对于当前URL。例如，从http://example.com/blog/admin/（注意后面的斜线），重定向到http://example.com/admin/post/new。
+
+    res.redirect('post/new');
+
+根据以上例子，如果是从http://example.com/blog/admin (没有后面的斜线)，它将重定向到http://example.com/blog/post/new。
+如果你对上面的行为感到困惑，可以将路径段看作是目录(带有斜杠)和文件。
+
+相对路径重定向也是可以的。如果你想从http://example.com/admin/post/new重定向到http//example.com/admin/post:
+
+    res.redirect('..');
+
+“back”是请求的回退，当referer没有时默认是/。
+
+    res.redirect('back');    
+
+### res.render(view [, locals] [, callback])
+渲染视图和发送HTML字符串给客户端。可选参数：
+* locals, 一个定义视图局部变量的对象。
+* callback, 一个回调函数。如果有，这个方法有两个参数，一个是error，一个是被渲染的字符串，但不会自动响应。当一个错误被捕获时，回调函数在内部调用next(err)。
+
+_局部变量缓存启用视图缓存。设置为true时，在开发基部视图缓存；在生产环境下默认设为true。_
+
+    // send the rendered view to the client
+    res.render('index');
+        
+    // if a callback is specified, the rendered HTML string has to be sent explicitly
+    res.render('index', function(err, html) {
+      res.send(html);
+    });
+        
+    // pass a local variable to the view
+    res.render('user', { name: 'Tobi' }, function(err, html) {
+      // ...
+    });
+
+### res.send([body])
+发送HTTP响应。
+
+body能是一个Buffer对象，一个字符串，一个对象或一个数组。例如：
+
+    res.send(new Buffer('whoop'));
+    res.send({ some: 'json' });
+    res.send('<p>some html</p>');
+    res.status(404).send('Sorry, we cannot find that!');
+    res.status(500).send({ error: 'something blew up' });
+
+这个方法对于简单的非流响应任务很用：例如，它自动分配HTTP响应头的Content-Length（除非定义了）和自动的HEAD和HTTP缓存刷新。
+
+当参数是一个Buffer对象时，这个方法会将响应头的Content-Type设为“application/octet-stream”，除非如下所示定义了：
+
+    res.set('Content-Type', 'text/html');
+    res.send(new Buffer('<p>some html</p>'));
+
+当参数是一个字符串时，Content-Type被设为“text/html”：
+
+    res.send('<p>some html</p>');
+
+当参数是一个数组或对象时，Express响应是一个JSON：
+
+    res.send({ user: 'tobi' });
+    res.send([1,2,3]);
+
+### res.sendFile(path [, options] [, fn])
+_res.sendFile()在Express 4.8.0 以上可用_
+
+通过给定的path转移文件。根据文件名的扩展名设置Content-Type。除非在options对象里设置了root option，path必需是文件的绝对路径。
+
+options对象的详细列表参见下表。
+
+Property|Description|Default|Availability
+-|-|-|-
+maxAge|设置过期时间使用毫秒或一个[ms format](https://www.npmjs.com/package/ms)字符串|0| 
+root|用于相对文件名的根目录。| | 
+lastModified|设置头部的Last-Modified在OS。设为false是禁用。|启用|4.9.0+
+headers|包含HTTP标头的对象，以服务于文件。| | 
+dotfiles|为多文件服务的选项。可能的值是“allow”、“deny”、“ignore”。|“ignore”| 
+
+当文件转移完成或发生错误时调用回调函数。如果回调函数指定了错误时的程序，回调函数必需显示的结束请求-响应过程，或用next跳到下一个路由。
+
+下面是一个res.sendFile的例子，所有的参数都有。
+
+    app.get('/file/:name', function (req, res, next) {
+    
+      var options = {
+        root: __dirname + '/public/',
+        dotfiles: 'deny',
+        headers: {
+            'x-timestamp': Date.now(),
+            'x-sent': true
+        }
+      };
+    
+      var fileName = req.params.name;
+      res.sendFile(fileName, options, function (err) {
+        if (err) {
+          console.log(err);
+          res.status(err.status).end();
+        }
+        else {
+          console.log('Sent:', fileName);
+        }
+      });
+    
+    })
+
+res.sendFile提供了更细的文件服务，如下例：
+
+    app.get('/user/:uid/photos/:file', function(req, res){
+      var uid = req.params.uid
+        , file = req.params.file;
+    
+      req.user.mayViewFilesFrom(uid, function(yes){
+        if (yes) {
+          res.sendFile('/uploads/' + uid + '/' + file);
+        } else {
+          res.status(403).send('Sorry! you cant see that.');
+        }
+      });
+    });
+
+更多信息看[send](https://github.com/pillarjs/send)。
+
+### res.sendStatus(statusCode)
+通过传递statusCode参数来设置HTTP响应的状态码：
+
+    res.sendStatus(200); // equivalent to res.status(200).send('OK')
+    res.sendStatus(403); // equivalent to res.status(403).send('Forbidden')
+    res.sendStatus(404); // equivalent to res.status(404).send('Not Found')
+    res.sendStatus(500); // equivalent to res.status(500).send('Internal Server Error')
+
+如果指定的参数在状态码是没有，仍然发送这个参数，send的参数就是statusCode。
+
+    res.sendStatus(2000); // equivalent to res.status(2000).send('2000')
+
+[More about HTTP Status Codes](https://en.wikipedia.org/wiki/List_of_HTTP_status_codes)
+
+### res.set(field [, value])
+设置HTTP响应头的参数。如果一次设置多个参数，可以用一个对象作为参数。
+
+    res.set('Content-Type', 'text/plain');
+    
+    res.set({
+      'Content-Type': 'text/plain',
+      'Content-Length': '123',
+      'ETag': '12345'
+    })
+
+是res.header(field [,value])的别名。
+
+### res.status(code)
+使用这个方法设置HTTP响应的状态。它是Node的response.statusCode的别名。
+
+    res.status(403).end();
+    res.status(400).send('Bad Request');
+    res.status(404).sendFile('/absolute/path/to/404.png');
+
+### res.type(type)
+设置Content-Type，由[mime.lookup()](https://github.com/broofa/node-mime#mimelookuppath)确定的。如果type包含“/”，则直接以type作为Content-Type的值。
+
+    res.type('.html');              // => 'text/html'
+    res.type('html');               // => 'text/html'
+    res.type('json');               // => 'application/json'
+    res.type('application/json');   // => 'application/json'
+    res.type('png');                // => image/png:
+
+### res.vary(field)
+如果没设置，则设置响应头的Vary。
+
+    res.vary('User-Agent').render('docs');
