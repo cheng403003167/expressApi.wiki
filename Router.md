@@ -75,4 +75,115 @@ router.METHOD()方法在Express里提供了一个路由的功能，METHOD可以�
 ### router.param([name,] callback)
 为路由参数添加回调触发器，其中名称是参数的名称或它们的数组，而函数是回调函数。回调函数的参数是请求对象、响应对象、下一个中间件，以及参数的值。
 
-如果名称是一个数组，那么这个回调触发器将在声明的每个参数中注册，以声明它们的顺序。此外，对于每个声明的参数，除了最后一个参数之外，回调中的next()将调用下一个声明参数的回调。
+如果名称是一个数组，那么这个回调触发器将在声明的每个参数中注册，以声明它们的顺序。此外，对于每个声明的参数，除了最后一个参数之外，回调中的next()将调用下一个声明参数的回调。对于最后一个参数，对next的调用将调用当前正在处理的路由的下一个中间件，就像如果名称只是一个字符串一样。
+
+例如，当:user出现在路由路径时，您可能会映射用户加载逻辑，以自动提供req.user到路由，或者在参数输入上执行验证。
+
+    router.param('user', function(req, res, next, id) {
+    
+      // try to get the user details from the User model and attach it to the request object
+    User.find(id, function(err, user) {
+        if (err) {
+          next(err);
+        } else if (user) {
+          req.user = user;
+          next();
+        } else {
+          next(new Error('failed to load user'));
+        }
+      });
+    });
+
+Param回调函数在定义它们的路由器上是本地的。它们不是由安装的应用程序或路由器继承的。因此，在路由器上定义的param回调只能由路由器路由上定义的路由参数触发。
+
+一个Param回调函数在一个请求响应循环中只调用一次，即使这个参数在多个路由中被匹配，如下例。
+
+    router.param('id', function (req, res, next, id) {
+      console.log('CALLED ONLY ONCE');
+      next();
+    })
+    
+    app.get('/user/:id', function (req, res, next) {
+      console.log('although this matches');
+      next();
+    });
+    
+    app.get('/user/:id', function (req, res) {
+      console.log('and this matches too');
+      res.end();
+    });
+
+GET请求/user/42，结果如下：
+
+    CALLED ONLY ONCE
+    although this matches
+    and this matches too
+
+    router.param(['id', 'page'], function (req, res, next, value) {
+      console.log('CALLED ONLY ONCE with', value);
+      next();
+    })
+    
+    app.get('/user/:id/:page', function (req, res, next) {
+      console.log('although this matches');
+      next();
+    });
+    
+    app.get('/user/:id/:page', function (req, res) {
+      console.log('and this matches too');
+      res.end();
+    });
+
+GET请求 /user/42/3，结果如下：
+
+    CALLED ONLY ONCE with 42
+    CALLED ONLY ONCE with 3
+    although this matches
+    and this matches too
+
+_还有一部分描述在版本4.11.0被废除，[可以在此处看到](http://www.expressjs.com.cn/4x/api.html#router.param)_
+
+### router.route(path)
+返回一个单一路由的实例，您可以使用它来处理带有可选中间件的 HTTP verbs。使用router.route()来避免重复路线命名,因此拼写错误。
+
+前面的例子基于router.param()，如下是使用router.route()的例子指定 HTTP方法的代码。
+
+    var router = express.Router();
+    
+    router.param('user_id', function(req, res, next, id) {
+      // sample user, would actually fetch from DB, etc...
+      req.user = {
+        id: id,
+        name: 'TJ'
+      };
+      next();
+    });
+    
+    router.route('/users/:user_id')
+    .all(function(req, res, next) {
+      // runs for all HTTP verbs first
+      // think of it as route specific middleware!
+      next();
+    })
+    .get(function(req, res, next) {
+      res.json(req.user);
+    })
+    .put(function(req, res, next) {
+      // just an example of maybe updating the user
+      req.user.name = req.params.name;
+      // save user ... etc
+      res.json(req.user);
+    })
+    .post(function(req, res, next) {
+      next(new Error('not implemented'));
+    })
+    .delete(function(req, res, next) {
+      next(new Error('not implemented'));
+    })
+
+这种方法再利用单/user/:user_id路径和为各种HTTP方法添加处理程序。
+
+### router.use([path], [function, ...] function)
+使用给定的中间件功能,可选的安装路径的路径,默认为“/”。
+
+这个方法和app.use()相似。一个简单的例子和用例如下。更多信息看[app.use()](http://www.expressjs.com.cn/4x/api.html#app.use)。
