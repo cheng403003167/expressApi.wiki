@@ -187,3 +187,59 @@ _还有一部分描述在版本4.11.0被废除，[可以在此处看到](http://
 使用给定的中间件功能,可选的安装路径的路径,默认为“/”。
 
 这个方法和app.use()相似。一个简单的例子和用例如下。更多信息看[app.use()](http://www.expressjs.com.cn/4x/api.html#app.use)。
+
+中间件就像一个管道，请求在第一个定义的中间件开始流经每一个匹配的中间件。
+
+    var express = require('express');
+    var app = express();
+    var router = express.Router();
+    
+    // simple logger for this router's requests
+    // all requests to this router will first hit this middleware
+    router.use(function(req, res, next) {
+      console.log('%s %s %s', req.method, req.url, req.path);
+      next();
+    });
+    
+    // this will only be invoked if the path starts with /bar from the mount point
+    router.use('/bar', function(req, res, next) {
+      // ... maybe some additional /bar logging ...
+      next();
+    });
+    
+    // always invoked
+    router.use(function(req, res, next) {
+      res.send('Hello World');
+    });
+    
+    app.use('/foo', router);
+    
+    app.listen(3000);
+
+“mount”路径被剥离，对于中间件功能来说是不可见的。此功能的主要作用是安装中间件可能没有代码更改无论其“前缀”路径名。
+
+在router.use()中定义的中间件的顺序非常重要，它们是按顺序调用的，因此顺序定义了中间件的优先级。例如，通常一个日志记录器是您使用的第一个中间件，因此每个请求都被记录下来。
+
+    var logger = require('morgan');
+    
+    router.use(logger());
+    router.use(express.static(__dirname + '/public'));
+    router.use(function(req, res){
+      res.send('Hello');
+    });
+
+现在假定你要忽略静态文件的日志请求，但要继续之后的路由和中间件的日志请求。仅仅只需要将static()移到日志请求之上就行了：
+
+    router.use(express.static(__dirname + '/public'));
+    router.use(logger());
+    router.use(function(req, res){
+      res.send('Hello');
+    });
+
+另一个具体的例子是提供来自多个目录的文件，给“./public”最高优先级:
+
+    app.use(express.static(__dirname + '/public'));
+    app.use(express.static(__dirname + '/files'));
+    app.use(express.static(__dirname + '/uploads'));
+
+router.use()方法还支持命名参数,这样你的挂载点其他路由器可以受益于预加载使用命名参数。
