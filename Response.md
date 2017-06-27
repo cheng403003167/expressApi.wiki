@@ -249,7 +249,7 @@ URL根据指定的path和status重定向，如果你不指定status，状态码�
 
     res.redirect('/admin');
 
-重定向能相对于当前URL。例如，从http://example.com/blog/admin/（注意后面的斜线），重定向到http://example.com/admin/post/new。
+重定向能相对于当前URL。例如，从http://example.com/blog/admin/（注意后面的斜线），重定向到http://example.com/blog/admin/post/new。
 
     res.redirect('post/new');
 
